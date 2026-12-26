@@ -1,0 +1,63 @@
+name: Build and publish
+
+# Every change pushed to main becomes a new version of the app.
+# The app checks GitHub Releases and offers the update by itself.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Work out the version
+        id: version
+        run: |
+          BASE=$(cat version.txt | tr -d '[:space:]')
+          NUM=${{ github.run_number }}
+          echo "name=$BASE.$NUM" >> "$GITHUB_OUTPUT"
+          echo "num=$NUM" >> "$GITHUB_OUTPUT"
+
+      - name: Unlock the signing key
+        env:
+          LIFE_SIGNING_KEY: ${{ secrets.LIFE_SIGNING_KEY }}
+        run: |
+          if [ -z "$LIFE_SIGNING_KEY" ]; then
+            echo "::error::The LIFE_SIGNING_KEY secret is missing. Add it in the repo's Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          mkdir -p keystore
+          echo "$LIFE_SIGNING_KEY" | base64 -d > keystore/life-release.jks
+
+      - name: Build the app
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease -PbuildNumber=${{ steps.version.outputs.num }}
+
+      - name: Publish the new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=${{ steps.version.outputs.name }}
+          cp app/build/outputs/apk/release/app-release.apk "LifeReimagined-$V.apk"
+          gh release create "v$V" "LifeReimagined-$V.apk" \
+            --title "Life Reimagined $V" \
+            --notes-file release-notes.md \
+            --latest
