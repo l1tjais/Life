@@ -63,7 +63,7 @@ class MainActivity : ComponentActivity() {
                     if (u is UpdateState.Ready) {
                         if (updater.canInstall()) updater.install(u.file)
                         else {
-                            Toast.makeText(this, "Allow Life Reimagined to install updates, then come back and tap Update again.", Toast.LENGTH_LONG).show()
+                            Toast.makeText(this@MainActivity, "Allow Life Reimagined to install updates, then come back and tap Update again.", Toast.LENGTH_LONG).show()
                             updater.openInstallPermission()
                         }
                     }
@@ -89,12 +89,12 @@ class MainActivity : ComponentActivity() {
                             state = state,
                             screen = screenInfo,
                             update = update,
-                            onAllowScreen = { ScreenTime.openAccessSettings(this) },
+                            onAllowScreen = { ScreenTime.openAccessSettings(this@MainActivity) },
                             onChange = store::update,
                             onInstall = install,
                             onSettings = { page = "settings" },
                             onGoLive = { page = "golive" },
-                            onLogged = { kind -> Toast.makeText(this, "$kind saved", Toast.LENGTH_SHORT).show() },
+                            onLogged = { kind -> Toast.makeText(this@MainActivity, "$kind saved", Toast.LENGTH_SHORT).show() },
                         )
                     }
                 }

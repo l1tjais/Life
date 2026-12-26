@@ -11,4 +11,4 @@ Open the [latest release](https://github.com/l1tjais/Life/releases/latest) on yo
 - Kotlin and Jetpack Compose, Android 8 and newer.
 - Every push to `main` builds a new version and publishes it as a GitHub release (`.github/workflows/publish.yml`). The release text comes from `release-notes.md`.
 - The app checks the latest release on start, downloads it in the background and offers a one-tap update.
-- The signing key is kept out of the repo. GitHub Actions reads it from the `LIFE_SIGNING_KEY` secret (the key file in base64), so every build is signed the same way and updates install over the old version.
+- The signing key in `keystore/` is committed on purpose (jais chose this, 2026-12-26), so every build is signed the same way and updates install over the old version. It only signs this app.
